@@ -34,7 +34,8 @@
     "sharp": ">=0.35.3",
     "postcss": ">=8.5.10",
     "@hono/node-server": ">=2.0.5",
-    "minimatch": "^10.0.0"
+    "minimatch": "^10.0.0",
+    "nanoid": "^5.1.16"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
