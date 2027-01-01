@@ -18,7 +18,6 @@ function slugify(str: string) {
 
 export default function RegisterPage() {
   const router = useRouter();
-  const supabase = createClient();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,6 +26,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   async function handleRegister(e: React.FormEvent) {
+    const supabase = createClient();
     e.preventDefault();
     setLoading(true);
     setError(null);

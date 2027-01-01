@@ -14,12 +14,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "snip.link — Free URL Shortener with Custom Domains",
-  description:
-    "Open-source Bitly alternative. Unlimited links, free custom domains, real-time analytics, QR codes, team management. Self-host on Vercel + Supabase in 5 minutes.",
+  title: "URL Shortener | POSTCABINETS",
+  description: "Short links with click analytics and QR codes. 短縮URLを作り、クリック数の確認やQRコードの作成ができるアプリです。",
   openGraph: {
-    title: "snip.link — Free URL Shortener with Custom Domains",
-    description: "Open-source Bitly alternative with unlimited links, free custom domains, and real-time analytics.",
+    title: "URL Shortener",
+    description: "Short links with click analytics and QR codes. 短縮URLを作り、クリック数の確認やQRコードの作成ができるアプリです。",
     type: "website",
   },
 };

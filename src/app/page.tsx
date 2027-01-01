@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import cover from "../../docs/cover.png";
@@ -70,11 +69,6 @@ const features = [
     ]
   }
 ];
-
-export const metadata: Metadata = {
-  title: "URL Shortener | POSTCABINETS",
-  description: "Short links with click analytics and QR codes. 短縮URLを作り、クリック数の確認やQRコードの作成ができるアプリです。",
-};
 
 export default function Home() {
   return (
