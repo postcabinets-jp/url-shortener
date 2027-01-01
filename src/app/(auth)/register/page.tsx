@@ -56,7 +56,7 @@ export default function RegisterPage() {
 
     // Create workspace
     const wsSlug = slugify(workspaceName || fullName || email.split("@")[0]);
-    const { data: workspace, error: wsError } = await supabase
+    const { error: wsError } = await supabase
       .from("workspaces")
       .insert({ name: workspaceName || `${fullName}'s Workspace`, slug: wsSlug })
       .select()
@@ -67,14 +67,7 @@ export default function RegisterPage() {
       console.error("Workspace creation error:", wsError);
     }
 
-    if (workspace) {
-      await supabase.from("workspace_members").insert({
-        workspace_id: workspace.id,
-        user_id: authData.user.id,
-        role: "owner",
-      });
-    }
-
+    // on_workspace_created registers the owner atomically.
     router.push("/dashboard");
     router.refresh();
   }

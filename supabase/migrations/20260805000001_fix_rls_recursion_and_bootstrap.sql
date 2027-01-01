@@ -11,12 +11,12 @@
 
 -- 1. メンバーシップ判定をRLS外に切り出す ---------------------------------------
 create or replace function public.auth_workspace_ids()
-returns setof uuid language sql stable security definer set search_path = public as $$
+returns setof uuid language sql stable security definer set search_path = '' as $$
   select workspace_id from public.workspace_members where user_id = auth.uid()
 $$;
 
 create or replace function public.auth_owned_workspace_ids()
-returns setof uuid language sql stable security definer set search_path = public as $$
+returns setof uuid language sql stable security definer set search_path = '' as $$
   select workspace_id from public.workspace_members where user_id = auth.uid() and role = 'owner'
 $$;
 
@@ -39,7 +39,7 @@ drop policy if exists workspace_authenticated_insert  on public.workspaces;
 create policy workspace_members_select on public.workspaces
   for select using (created_by = auth.uid() or id in (select public.auth_workspace_ids()));
 create policy workspace_authenticated_insert on public.workspaces
-  for insert with check (auth.uid() is not null);
+  for insert with check (created_by = auth.uid());
 create policy workspace_owner_update on public.workspaces
   for update using (id in (select public.auth_owned_workspace_ids()));
 create policy workspace_owner_delete on public.workspaces
@@ -55,7 +55,6 @@ create policy workspace_members_same_workspace_select on public.workspace_member
 create policy workspace_members_owner_insert on public.workspace_members
   for insert with check (
     workspace_id in (select public.auth_owned_workspace_ids())
-    or (user_id = auth.uid() and role = 'owner')
   );
 create policy workspace_members_owner_update on public.workspace_members
   for update using (workspace_id in (select public.auth_owned_workspace_ids()));
@@ -66,7 +65,7 @@ create policy workspace_members_owner_delete on public.workspace_members
 
 -- 4. workspace作成時にownerを自動登録 -------------------------------------------
 create or replace function public.handle_new_workspace()
-returns trigger language plpgsql security definer set search_path = public as $$
+returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is not null then
     insert into public.workspace_members (workspace_id, user_id, role)

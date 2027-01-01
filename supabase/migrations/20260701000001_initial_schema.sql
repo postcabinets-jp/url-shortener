@@ -15,37 +15,7 @@ CREATE TABLE workspaces (
 
 ALTER TABLE workspaces ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "workspace_members_select"
-  ON workspaces FOR SELECT
-  USING (
-    id IN (
-      SELECT workspace_id FROM workspace_members
-      WHERE user_id = auth.uid()
-    )
-  );
-
-CREATE POLICY "workspace_owner_update"
-  ON workspaces FOR UPDATE
-  USING (
-    id IN (
-      SELECT workspace_id FROM workspace_members
-      WHERE user_id = auth.uid() AND role = 'owner'
-    )
-  );
-
-CREATE POLICY "workspace_owner_delete"
-  ON workspaces FOR DELETE
-  USING (
-    id IN (
-      SELECT workspace_id FROM workspace_members
-      WHERE user_id = auth.uid() AND role = 'owner'
-    )
-  );
-
--- Allow insert for authenticated users (creating their first workspace on register)
-CREATE POLICY "workspace_authenticated_insert"
-  ON workspaces FOR INSERT
-  WITH CHECK (auth.role() = 'authenticated');
+-- Workspace policies are defined in 20260805000001 after membership setup.
 
 -- ============================================================
 -- Workspace Members
@@ -65,46 +35,6 @@ ALTER TABLE workspace_members ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "workspace_members_self_select"
   ON workspace_members FOR SELECT
   USING (user_id = auth.uid());
-
-CREATE POLICY "workspace_members_same_workspace_select"
-  ON workspace_members FOR SELECT
-  USING (
-    workspace_id IN (
-      SELECT workspace_id FROM workspace_members wm
-      WHERE wm.user_id = auth.uid()
-    )
-  );
-
-CREATE POLICY "workspace_members_owner_insert"
-  ON workspace_members FOR INSERT
-  WITH CHECK (
-    workspace_id IN (
-      SELECT wm.workspace_id FROM workspace_members wm
-      WHERE wm.user_id = auth.uid() AND wm.role = 'owner'
-    )
-    OR
-    -- Allow inserting self as owner when creating new workspace
-    (user_id = auth.uid() AND role = 'owner')
-  );
-
-CREATE POLICY "workspace_members_owner_update"
-  ON workspace_members FOR UPDATE
-  USING (
-    workspace_id IN (
-      SELECT wm.workspace_id FROM workspace_members wm
-      WHERE wm.user_id = auth.uid() AND wm.role = 'owner'
-    )
-  );
-
-CREATE POLICY "workspace_members_owner_delete"
-  ON workspace_members FOR DELETE
-  USING (
-    workspace_id IN (
-      SELECT wm.workspace_id FROM workspace_members wm
-      WHERE wm.user_id = auth.uid() AND wm.role = 'owner'
-    )
-    AND user_id != auth.uid() -- owner cannot remove themselves
-  );
 
 -- ============================================================
 -- Profiles (extends auth.users)
